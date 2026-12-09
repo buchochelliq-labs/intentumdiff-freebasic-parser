@@ -425,6 +425,32 @@ export!(FreeBASICParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        FreeBASICParser::process(source.to_string(), "freebasic".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        FreeBASICParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("example.bas", "", "freebasic"),
+            ("example.bi", "", "freebasic"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "freebasic",
+        language_ids: ["freebasic"],
+        samples: [
+            &FreeBASICParser::example("freebasic".to_string()).old,
+            &FreeBASICParser::example("freebasic".to_string()).new,
+        ],
+        exported_grammar_id: FreeBASICParser::grammar_id,
+        exported_language_ids: FreeBASICParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
